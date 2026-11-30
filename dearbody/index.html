@@ -206,7 +206,7 @@ function sendC(w1,w2){
   msg.textContent="שולחת…";
   fetch(COLLECTOR_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)})
     .then(function(r){return r.json();})
-    .then(function(j){ msg.textContent = j&&j.ok ? "נשלח 💗 אורני תחזור אלייך." : "השליחה לא הצליחה. אפשר לנסות שוב."; })
+    .then(function(j){ msg.textContent = j&&j.ok ? (body.phone.replace(/\D/g,"").length>=9 ? "נשלח 💗 אורני תחזור אלייך." : "נשלח 💗") : "השליחה לא הצליחה. אפשר לנסות שוב."; })
     .catch(function(){ msg.textContent="השליחה לא הצליחה. אפשר לנסות שוב."; });
 }
 function sendWA(w1,w2){
