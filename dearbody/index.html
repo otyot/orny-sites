@@ -46,7 +46,7 @@ input[type=text]{width:100%;font:inherit;font-size:18px;padding:13px 16px;border
 <footer>זה לא כלי רפואי ואין כאן אבחון. התשובות נשמרות רק בטלפון שלך. אם קשה לך מאוד: ער״ן 1201.</footer>
 <script>
 // ---- הגדרות ----
-var COLLECTOR_URL = "https://script.google.com/macros/s/AKfycbz-l_P69GUdZe5wEjy9GzV0q2VhXnZVQE-Q860y59AcHOU7TwQLIvmwGPQUVrs58Bk/exec"; // כתובת ה-Web App של שער הקבלה (Apps Script). ריק = כפתור השליחה לדשבורד מוסתר.
+var WHATSAPP = "972505552165"; // המספר שאליו מגיעות הפניות, בפורמט בינלאומי
 var DAYS = 7, NW = 3, TOTAL = DAYS*NW, KEY = "weeks_v1";
 var HOT = {id:"hot", name:"גלי חום", text:"כמה גלי חום היו היום?", type:"opts", opts:[["0",0],["1–3",0.5],["4 ומעלה",1]]};
 var WEEKS = [
@@ -169,32 +169,12 @@ function summary(){
    '<li>האם מה שאני מרגישה יכול להיות קשור לגיל המעבר?</li>'+
    '<li>אילו בדיקות מתאימות לי?</li>'+
    '<li>מה אפשר לעשות לגבי מה שהכי מפריע לי?</li></ul></div>';
-  if(COLLECTOR_URL){
-    h+='<div class="card noprint" id="cb"><button class="btn ghost" onclick="callForm()">רוצה שאורני תחזור אלייך?</button></div>';
-  }
+  h+='<div class="card noprint" id="cb"><div class="qname" style="margin-top:0">רוצה שאורני תחזור אלייך?</div>'+
+     '<p class="soft">ייפתח וואטסאפ עם הודעה מוכנה, ואת לוחצת על שליחה. התשובות שלך לא נשלחות.</p>'+
+     '<a class="btn" id="walink" style="display:block;text-decoration:none;text-align:center" target="_blank" rel="noopener" href="https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent("היי אורני, אשמח שתחזרי אליי 💗"+(d.name?" ("+d.name+")":""))+'">לכתוב לאורני בוואטסאפ</a></div>';
   h+='<button class="btn noprint" onclick="window.print()">שמירה כ-PDF / הדפסה</button>';
   h+='<button class="btn ghost noprint" onclick="home()">חזרה</button>';
   render(h);
-}
-function callForm(){
-  document.getElementById("cb").innerHTML='<div class="qname" style="margin-top:0">רוצה שאורני תחזור אלייך?</div><p class="soft">נשלחים רק השם והמספר. התשובות שלך נשארות בטלפון.</p>'+
-    '<input id="cnm" type="text" maxlength="30" placeholder="שם פרטי (לא חובה)" autocomplete="given-name">'+
-    '<input id="ph" type="text" inputmode="tel" maxlength="16" placeholder="מספר וואטסאפ" autocomplete="tel">'+
-    '<label style="display:block;margin:8px 0;font-size:16px"><input type="checkbox" id="consent"> אני מאשרת לאורני לשמור את השם והמספר כדי לחזור אליי. אפשר לבקש ממנה למחוק אותם בכל זמן.</label>'+
-    '<div id="sendmsg" class="soft"></div><button class="btn" id="cbsend" onclick="sendCall()">שליחה</button>';
-}
-function sendCall(){
-  var d=load(), msg=document.getElementById("sendmsg"), btn=document.getElementById("cbsend");
-  var phone=document.getElementById("ph").value||"";
-  if(phone.replace(/\D/g,"").length<9){ msg.textContent="צריך מספר וואטסאפ מלא."; return; }
-  if(!document.getElementById("consent").checked){ msg.textContent="כדי לשלוח צריך לסמן את האישור."; return; }
-  var body={pid:d.pid||("p"+Date.now().toString(36)),name:(document.getElementById("cnm").value||"").trim(),phone:phone,consent:true};
-  msg.textContent="שולחת…"; btn.disabled=true;
-  function fail(){ msg.textContent="השליחה לא הצליחה. אפשר לנסות שוב."; btn.disabled=false; }
-  fetch(COLLECTOR_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)})
-    .then(function(r){return r.json();})
-    .then(function(j){ if(j&&j.ok) msg.textContent="נשלח 💗 אורני תחזור אלייך."; else fail(); })
-    .catch(fail);
 }
 function again(){
   render('<h2>להתחיל מהתחלה?</h2><p>כל התשובות יימחקו מהטלפון.</p>'+
