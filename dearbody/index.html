@@ -43,10 +43,9 @@ input[type=text]{width:100%;font:inherit;font-size:18px;padding:13px 16px;border
 </head>
 <body>
 <main id="app"></main>
-<footer>זה לא כלי רפואי ואין כאן אבחון. התשובות נשמרות בטלפון שלך, ונשלחות לאורני רק אם תבחרי לשלוח. אם קשה לך מאוד: ער״ן 1201.</footer>
+<footer>זה לא כלי רפואי ואין כאן אבחון. התשובות נשמרות רק בטלפון שלך. אם קשה לך מאוד: ער״ן 1201.</footer>
 <script>
 // ---- הגדרות ----
-var FEEDBACK_WHATSAPP = "972505552165"; // מספר וואטסאפ של אורני בפורמט בינלאומי, בלי + ובלי רווחים, לדוגמה 9725XXXXXXXX. ריק = הכפתור מוסתר.
 var COLLECTOR_URL = "https://script.google.com/macros/s/AKfycbz-l_P69GUdZe5wEjy9GzV0q2VhXnZVQE-Q860y59AcHOU7TwQLIvmwGPQUVrs58Bk/exec"; // כתובת ה-Web App של שער הקבלה (Apps Script). ריק = כפתור השליחה לדשבורד מוסתר.
 var DAYS = 7, NW = 3, TOTAL = DAYS*NW, KEY = "weeks_v1";
 var HOT = {id:"hot", name:"גלי חום", text:"כמה גלי חום היו היום?", type:"opts", opts:[["0",0],["1–3",0.5],["4 ומעלה",1]]};
@@ -100,9 +99,9 @@ function home(){
 }
 function welcome(){
   render('<div style="font-size:46px;text-align:center">🌸</div><h1 style="text-align:center">שלושה שבועות עם עצמי</h1>'+
-  '<p style="text-align:center">היי יקרה 💗<br>שלושה שבועות קטנים שהם רק שלך. כל יום ארבע שאלות קצרות, בכל שבוע נושא אחר, ובסוף דף שמראה איך עברו עלייך הימים, ושאפשר להביא לרופאה.</p>'+
-  '<div class="card"><p>🌷 לוקח פחות מדקה ביום<br>🌷 בלי הרשמה<br>🌷 התשובות נשמרות בטלפון שלך, ונשלחות לאורני רק אם תבחרי לשלוח</p></div>'+
-  '<div class="card"><div class="qname" style="margin-top:0">איך קוראים לך, ובת כמה את?</div><input id="nm" type="text" maxlength="30" placeholder="שם פרטי (לא חובה)" autocomplete="given-name"><input id="ag" type="text" inputmode="numeric" maxlength="2" placeholder="גיל (לא חובה)"><p class="soft" style="margin-bottom:0">יופיעו בדף שלך. נשלחים לאורני רק אם תבחרי לשלוח.</p></div>'+
+  '<p style="text-align:center">היי יקרה 💗<br>שלושה שבועות קטנים שהם רק שלך.</p>'+
+  '<div class="card"><p><b>1.</b> עונה על 4 שאלות ביום, בפחות מדקה</p><p><b>2.</b> חוזרת מחר</p><p><b>3.</b> אחרי שבוע יש לך דף להביא לרופאה</p><p class="soft" style="margin-bottom:0">חינם · בלי הרשמה · התשובות נשארות בטלפון שלך</p></div>'+
+  '<div class="card"><div class="qname" style="margin-top:0">איך קוראים לך, ובת כמה את?</div><input id="nm" type="text" maxlength="30" placeholder="שם פרטי (לא חובה)" autocomplete="given-name"><input id="ag" type="text" inputmode="numeric" maxlength="2" placeholder="גיל (לא חובה)"><p class="soft" style="margin-bottom:0">יופיעו רק בדף שלך, ונשארים בטלפון.</p></div>'+
   '<button class="btn" onclick="begin()">אני רוצה להתחיל 💗</button>'+
   '<p class="soft">כדאי לשמור את הדף במסך הבית של הטלפון ולחזור אליו כל יום, באותו מכשיר ובאותו דפדפן.</p>');
 }
@@ -126,7 +125,7 @@ function answer(v){
 function note(){
   render('<div class="prog">אופציונלי</div><h2>יש משהו שתרצי להוסיף על היום? בכמה מילים.</h2>'+
   '<textarea id="note" maxlength="200" rows="4" placeholder="רק אם בא לך. אפשר לדלג."></textarea>'+
-  '<p class="soft">זה נשמר בטלפון שלך ויופיע בדף שלך. בשליחה לאורני את בוחרת אם לכלול את זה.</p>'+
+  '<p class="soft">זה נשאר בטלפון שלך ויופיע בדף שלך, במילים שלך.</p>'+
   '<button class="btn" onclick="finish(true)">שמירה</button>'+
   '<button class="btn ghost" onclick="finish(false)">דילוג</button>');
 }
@@ -171,63 +170,31 @@ function summary(){
    '<li>אילו בדיקות מתאימות לי?</li>'+
    '<li>מה אפשר לעשות לגבי מה שהכי מפריע לי?</li></ul></div>';
   if(COLLECTOR_URL){
-    h+='<div class="card noprint"><div class="qname">שליחה לאורני</div><p class="soft">אפשר לשלוח לאורני את התשובות שלך, והיא תכין לך דוח מסודר להבאה לרופאה. יישלחו: השם והגיל (אם כתבת), התשובות שלך, ומספר וואטסאפ אם תרצי לקבל ממנה את הדוח.</p>'+
-      '<input id="ph" type="text" inputmode="tel" maxlength="16" placeholder="מספר וואטסאפ לקבלת הדוח (לא חובה)">'+
-      '<label style="display:block;margin:8px 0;font-size:16px"><input type="checkbox" id="incnote2"> לכלול גם את מה שכתבתי במילים שלי</label>'+
-      '<label style="display:block;margin:8px 0;font-size:16px"><input type="checkbox" id="consent"> אני מאשרת לאורני לקבל ולשמור את המידע הזה כדי להכין לי דוח. אפשר לבקש ממנה למחוק אותו בכל זמן.</label>'+
-      '<div id="sendmsg" class="soft"></div>';
-    for(var w=0;w<=cw;w++){ var anyc=false; for(var i=0;i<DAYS;i++) if(d.answers[addDays(d.start,w*DAYS+i)]) anyc=true; if(anyc) h+='<button class="btn" onclick="sendC('+w+','+w+')">לשלוח את שבוע '+(w+1)+'</button>'; }
-    if(cw>0) h+='<button class="btn ghost" onclick="sendC(0,'+cw+')">לשלוח הכול (שבועות 1–'+(cw+1)+')</button>';
-    h+='</div>';
-  }
-  if(FEEDBACK_WHATSAPP && !COLLECTOR_URL){
-    h+='<div class="card noprint"><div class="qname">שליחה לאורני</div><p class="soft">אפשר לשלוח לאורני את התשובות שלך בוואטסאפ, והיא תכין לך דוח מסודר להבאה לרופאה. לחיצה רק פותחת הודעה, ואת בוחרת אם לשלוח.</p><p class="soft">הוואטסאפ של אורני: 050-5552165</p>'+
-      '<label style="display:block;margin:8px 0;font-size:16px"><input type="checkbox" id="incnote"> לכלול גם את מה שכתבתי במילים שלי</label>';
-    for(var w=0;w<=cw;w++){ var anyw=false; for(var i=0;i<DAYS;i++) if(d.answers[addDays(d.start,w*DAYS+i)]) anyw=true; if(anyw) h+='<button class="btn" onclick="sendWA('+w+','+w+')">לשלוח את שבוע '+(w+1)+'</button>'; }
-    if(cw>0) h+='<button class="btn ghost" onclick="sendWA(0,'+cw+')">לשלוח הכול (שבועות 1–'+(cw+1)+')</button>';
-    h+='</div>';
+    h+='<div class="card noprint" id="cb"><button class="btn ghost" onclick="callForm()">רוצה שאורני תחזור אלייך?</button></div>';
   }
   h+='<button class="btn noprint" onclick="window.print()">שמירה כ-PDF / הדפסה</button>';
   h+='<button class="btn ghost noprint" onclick="home()">חזרה</button>';
-  h+='<div class="card noprint"><div class="qname">עזר לך?</div><p class="soft">נשמח לדעת, זה עוזר לנו לשפר.</p>'+
-     '<div id="fb"><button class="opt" onclick="fb(1)">כן, עזר</button><button class="opt" onclick="fb(0)">לא ממש</button></div></div>';
   render(h);
 }
-function sendC(w1,w2){
-  var d=load(), msg=document.getElementById("sendmsg");
+function callForm(){
+  document.getElementById("cb").innerHTML='<div class="qname" style="margin-top:0">רוצה שאורני תחזור אלייך?</div><p class="soft">נשלחים רק השם והמספר. התשובות שלך נשארות בטלפון.</p>'+
+    '<input id="cnm" type="text" maxlength="30" placeholder="שם פרטי (לא חובה)" autocomplete="given-name">'+
+    '<input id="ph" type="text" inputmode="tel" maxlength="16" placeholder="מספר וואטסאפ" autocomplete="tel">'+
+    '<label style="display:block;margin:8px 0;font-size:16px"><input type="checkbox" id="consent"> אני מאשרת לאורני לשמור את השם והמספר כדי לחזור אליי. אפשר לבקש ממנה למחוק אותם בכל זמן.</label>'+
+    '<div id="sendmsg" class="soft"></div><button class="btn" id="cbsend" onclick="sendCall()">שליחה</button>';
+}
+function sendCall(){
+  var d=load(), msg=document.getElementById("sendmsg"), btn=document.getElementById("cbsend");
+  var phone=document.getElementById("ph").value||"";
+  if(phone.replace(/\D/g,"").length<9){ msg.textContent="צריך מספר וואטסאפ מלא."; return; }
   if(!document.getElementById("consent").checked){ msg.textContent="כדי לשלוח צריך לסמן את האישור."; return; }
-  var inc=document.getElementById("incnote2").checked, days=[], notes=[];
-  for(var w=w1;w<=w2;w++) for(var i=0;i<DAYS;i++){
-    var a=d.answers[addDays(d.start,w*DAYS+i)]; if(!a) continue;
-    var q={}; WEEKS[w].qs.forEach(function(x){ if(a[x.id]!==undefined) q[x.name]=lab(x,a[x.id]); });
-    days.push({day:w*DAYS+i+1,week:w,dayInWeek:i+1,q:q}); if(inc&&a.note) notes.push({day:w*DAYS+i+1,text:a.note});
-  }
-  var body={pid:d.pid,name:d.name||"",age:d.age||"",phone:document.getElementById("ph").value||"",weekFrom:w1+1,weekTo:w2+1,days:days,notes:notes,consent:true};
-  msg.textContent="שולחת…";
+  var body={pid:d.pid||("p"+Date.now().toString(36)),name:(document.getElementById("cnm").value||"").trim(),phone:phone,consent:true};
+  msg.textContent="שולחת…"; btn.disabled=true;
+  function fail(){ msg.textContent="השליחה לא הצליחה. אפשר לנסות שוב."; btn.disabled=false; }
   fetch(COLLECTOR_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)})
     .then(function(r){return r.json();})
-    .then(function(j){ msg.textContent = j&&j.ok ? (body.phone.replace(/\D/g,"").length>=9 ? "נשלח 💗 אורני תחזור אלייך." : "נשלח 💗") : "השליחה לא הצליחה. אפשר לנסות שוב."; })
-    .catch(function(){ msg.textContent="השליחה לא הצליחה. אפשר לנסות שוב."; });
-}
-function sendWA(w1,w2){
-  var d=load(), inc=document.getElementById("incnote").checked;
-  var L=["היי אורני, אלה התשובות שלי"+(d.name?" ("+d.name+(d.age?", בת "+d.age:"")+")":"")+". אני מאשרת לך לקבל את המידע כדי להכין לי דוח."];
-  for(var w=w1;w<=w2;w++){
-    L.push("","שבוע "+(w+1)+": "+WEEKS[w].name);
-    for(var i=0;i<DAYS;i++){
-      var a=d.answers[addDays(d.start,w*DAYS+i)]; if(!a) continue;
-      var p=[]; WEEKS[w].qs.forEach(function(q){ if(a[q.id]!==undefined) p.push(q.name+" "+lab(q,a[q.id])); });
-      L.push("יום "+(i+1)+": "+p.join(" | ")+(inc&&a.note?" | "+a.note:""));
-    }
-  }
-  window.location.href="https://wa.me/"+FEEDBACK_WHATSAPP+"?text="+encodeURIComponent(L.join("\n"));
-}
-function fb(v){
-  var txt = v? "עזר לי. " : "לא ממש עזר לי. ";
-  var box=document.getElementById("fb");
-  if(FEEDBACK_WHATSAPP){
-    box.innerHTML='<p>אפשר לכתוב לאורני במילים שלך (רק מה שנוח לך, בלי פרטים רפואיים):</p><a class="btn" style="text-decoration:none;text-align:center" href="https://wa.me/'+FEEDBACK_WHATSAPP+'?text='+encodeURIComponent(txt)+'">שליחה בוואטסאפ</a>';
-  } else box.innerHTML='<p>תודה, זה חשוב לנו 💗</p>';
+    .then(function(j){ if(j&&j.ok) msg.textContent="נשלח 💗 אורני תחזור אלייך."; else fail(); })
+    .catch(fail);
 }
 function again(){
   render('<h2>להתחיל מהתחלה?</h2><p>כל התשובות יימחקו מהטלפון.</p>'+
