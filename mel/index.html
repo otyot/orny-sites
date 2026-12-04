@@ -8,8 +8,9 @@
 
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#fffaf1;overflow:hidden;font-family:'BookHeb','Noto Sans Hebrew',Arial,sans-serif}
-#wrap{position:fixed;inset:0 0 56px 0;display:grid;place-items:center}
-body.present #wrap{inset:0}
+#wrap{position:fixed;left:0;right:0;top:0;height:calc(100% - 56px);display:grid;place-items:center}
+@supports (height:100svh){#wrap{height:calc(100svh - 56px)}body.present #wrap{height:100svh}}
+body.present #wrap{height:100%}
 #stage{width:1600px;height:900px;background:#fffaf1;position:absolute;left:50%;top:50%;direction:rtl;display:flex;justify-content:center;transform-origin:center;overflow:hidden}
 #bgfill{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(45px) saturate(1.1);display:none}
 #stage.full #bgfill{display:block}
@@ -110,7 +111,8 @@ function show(){const p=book.pages[i];
   if(p.img)P.firstChild.src=p.img;$('bgfill').style.backgroundImage=(p.full&&p.img)?'url('+p.img+')':'none';
   $('num').textContent=storyNo(i);$('count').textContent=p.full?NAME[p.full]:storyNo(i)+' / '+story().length;fit();collect();place()}
 function go(d){at=-1;i=Math.max(0,Math.min(book.pages.length-1,i+d));show()}
-function scale(){const W=$('wrap').clientWidth,H=$('wrap').clientHeight,sw=Math.max(1600,Math.min(2400,Math.round(900*W/H)));$('stage').style.width=sw+'px';const k=Math.min(W/sw,H/900);
+function vh(){const v=window.visualViewport;return Math.round(Math.min(innerHeight,v?v.height:1e9))}
+function scale(){const V=vh(),pr=document.body.classList.contains('present'),bh=pr?0:56;$('wrap').style.height=(V-bh)+'px';$('bar').style.bottom='auto';$('bar').style.top=(V-56)+'px';const W=$('wrap').clientWidth,H=$('wrap').clientHeight,sw=Math.max(1600,Math.min(2400,Math.round(900*W/H)));$('stage').style.width=sw+'px';const k=Math.min(W/sw,H/900);
   $('stage').style.transform='translate(-50%,-50%) scale('+k+')'}
 function say(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>m.style.display='none',4000)}
 const shrink=(f,max)=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();
@@ -163,7 +165,8 @@ addEventListener('keydown',e=>{if($('editor').classList.contains('on'))return;
   if([' ','ArrowDown','PageDown'].includes(e.key)){e.preventDefault();go(1)}
   if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(-1)}
   if(e.key==='Escape')present(false)});
-addEventListener('resize',()=>{scale();place()});
+addEventListener('resize',()=>{scale();place()});if(window.visualViewport){visualViewport.addEventListener('resize',()=>{scale();place()})}addEventListener('orientationchange',()=>setTimeout(()=>{scale();place()},300));
+if(/[?&]debug\b/.test(location.search)){const d=document.createElement('div');d.style.cssText='position:fixed;left:6px;top:6px;z-index:99999;background:#000c;color:#0f0;font:12px monospace;padding:6px;white-space:pre';document.body.appendChild(d);const u=()=>{const t=document.createElement('div');t.style.cssText='position:fixed;top:0;height:100svh;width:1px';document.body.appendChild(t);const sv=t.offsetHeight;t.style.height='100lvh';const lv=t.offsetHeight;t.remove();d.textContent='inner '+innerWidth+'x'+innerHeight+'\nvisual '+(visualViewport?Math.round(visualViewport.height):'-')+'\nsvh '+sv+' lvh '+lv+'\nscreen '+screen.width+'x'+screen.height+'\nwrap '+$('wrap').clientHeight};u();setInterval(u,1000)}
 // click a sound to jump to it
 $('text').onclick=e=>{let best=-1,bd=1e9;stops.forEach((s,n)=>{const r=document.createRange();r.setStart(s.node,s.start);r.setEnd(s.node,s.end);
   const b=r.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom)return;const d=Math.abs(e.clientX-(b.left+b.width/2));if(d<bd){bd=d;best=n}});
